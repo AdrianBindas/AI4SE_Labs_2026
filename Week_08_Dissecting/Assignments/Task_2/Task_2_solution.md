@@ -1,0 +1,1 @@
+The slash command was created by creating a file in kiro config repo.

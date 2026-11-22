@@ -1,0 +1,1 @@
+Implemented the rule (aka 'hook'). Works, however kiro is useless and doesnt provide specific model used 🙃. Thats already my longstanding issue and doesnt seem like it will be implemented anytime soon 🙃🙃🙃.
