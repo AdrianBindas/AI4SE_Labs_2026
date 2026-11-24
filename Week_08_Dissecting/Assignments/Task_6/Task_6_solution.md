@@ -1,0 +1,1 @@
+The slash command to spawn a subagent was removed with kiro v3. So (as stated in the docs) I asked main agent to spawn a subagent to do code review. The agent complied and spawned subagent that fulfilled the task.

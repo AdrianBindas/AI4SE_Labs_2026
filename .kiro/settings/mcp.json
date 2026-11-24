@@ -1,0 +1,10 @@
+{
+    "mcpServers": {
+        "joke": {
+        "command": "C:\\fmfi\\AI4SE_Labs_2026\\mcp_joke_server\\.venv\\Scripts\\python.exe",
+        "args": ["C:\\fmfi\\AI4SE_Labs_2026\\mcp_joke_server\\server.py"],
+        "disabled": false,
+        "autoApprove": ["random_joke"]
+        }
+    }
+}

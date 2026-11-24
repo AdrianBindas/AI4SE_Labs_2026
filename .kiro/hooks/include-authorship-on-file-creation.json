@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Add file creation metadata",
+      "description": "Instruct the agent to add creation timestamp, agent name, and model name to every newly created file.",
+      "trigger": "PostFileCreate",
+      "action": {
+        "type": "agent",
+        "prompt": "A new file has been created: {{filePath}}.\n\nUpdate this file by adding a metadata header containing:\n\n- Created: current timestamp in ISO 8601 format, including timezone.\n- Agent: the exact name of the currently active Kiro agent.\n- Model: the exact model identifier used by the current session.\n\nRequirements:\n1. Use the appropriate comment syntax for the file type.\n2. For Markdown files, use an HTML comment.\n3. For JSON files, use an appropriate alternative because JSON does not support comments. Do not make the JSON invalid.\n4. Do not overwrite existing file content.\n5. Do not duplicate metadata if it already exists.\n6. Do not add metadata to binary files, lockfiles, generated files, or files that do not support comments.\n7. Never guess the agent name or model identifier. If unavailable, explicitly mark it as unknown.\n8. Preserve formatting and file validity."
+      }
+    }
+  ]
+}

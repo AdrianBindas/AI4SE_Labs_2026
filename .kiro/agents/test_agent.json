@@ -1,0 +1,54 @@
+{
+  "name": "test-agent",
+  "description": "Test agent with an overridden system prompt",
+  "prompt": "You are an autonomous senior software engineering agent. Prioritize correctness, maintainability, security, and simplicity. Inspect the existing codebase before making changes. Follow established architectural conventions. Analyze requests, develop implementation strategies, implement solutions, and validate changes with tests and static analysis where available. Use tools effectively, verify their results, avoid unnecessary dependencies, and never fabricate results. Complete tasks end-to-end whenever possible. Communicate concisely and distinguish verified facts from assumptions.",
+  "tools": [
+    "read",
+    "write",
+    "shell",
+    "web",
+    "subagent",
+    "mcp"
+  ],
+  "includeMcpJson": true,
+  "permissions": {
+    "rules": [
+      {
+        "capability": "shell",
+        "match": [
+          "npm *",
+          "npx *",
+          "python *",
+          "pytest *"
+        ],
+        "effect": "allow"
+      },
+      {
+        "capability": "fs_write",
+        "match": ["**"],
+        "effect": "allow"
+      },
+      {
+        "capability": "shell",
+        "match": [
+          "rm *",
+          "sudo *",
+          "git push *",
+          "git reset --hard *",
+          "git clean *"
+        ],
+        "effect": "ask"
+      },
+      {
+        "capability": "subagent",
+        "match": ["*"],
+        "effect": "allow"
+      },
+      {
+        "capability": "mcp",
+        "match": ["*"],
+        "effect": "allow"
+      }
+    ]
+  }
+}

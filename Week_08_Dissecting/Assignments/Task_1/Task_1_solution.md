@@ -1,0 +1,3 @@
+Using Kiro-cli v3.
+In this harness, each 'agent' has its own configuration (so for example Coding, Planning...) in json/md. However the default ones are built-in and have no way to access the config/system prompt. I can always ask the agent to print it out but that's unreliable. I remember there was a way to do so in v2 (I wanted to use default agent with minimal changes) but seems no longer works.
+So for this exercise I created new agent config and configured the system prompt.

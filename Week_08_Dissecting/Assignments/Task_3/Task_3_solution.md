@@ -1,0 +1,1 @@
+Prompted the agent to create AGENTS.md file in the root. Could also be turned into slash command.

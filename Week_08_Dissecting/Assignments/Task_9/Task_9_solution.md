@@ -1,0 +1,1 @@
+All the config changes are workspace-scoped, specifcially in the .kiro folder in repo root.
