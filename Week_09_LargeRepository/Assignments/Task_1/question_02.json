@@ -1,0 +1,65 @@
+{
+  "task": "Task_1",
+  "original_prompt": "Read the questions in  @Week_09_LargeRepository/data/questions.csv about the repository in @Week_09_LargeRepository/data/dragon-rider/ . Answer the questions and output the transcript along with token volume and inference time into a JSON in Week_09_LargeRepository/Assignments/Task_1 folder. Create a separate JSON for each question.",
+  "question_id": 2,
+  "source": "data/questions.csv (row 2)",
+  "question": "The DragonRider toggle framework uses a Spring JDBC store (TreasuryLedger). Several applications are deployed per environment (DEV, UAT). Features are currently enabled or disabled for all applications in an environment. How can TestFeature be ON for App1 and OFF for App2 in DEV?",
+  "answer": "DragonRider has no application or environment concept. A feature is one row in the features table (DRAGONRIDER_FEATURES by default), so every application that points at that database shares the same state. Two options work with the Spring JDBC store.\n\nOption 1: separate tables per application (true per-app state). JdbcQueryBuilder takes a table prefix, suffix and schema (JdbcQueryBuilder.java:77-93), and table names are prefix + name + suffix (JdbcQueryBuilder.java:103-105). Give each application its own builder, for example prefix 'APP1_' for App1 and 'APP2_' for App2, and set it with TreasuryLedger.setQueryBuilder (TreasuryLedger.java:462). Each app then gets its own APP1_FEATURES and APP2_FEATURES tables in the same DEV database. Enable TestFeature in one and leave it disabled in the other. Call createSchema() once per app so its tables exist.\n\nOption 2: one store plus a host-based strategy. Enable TestFeature globally and attach a ServerFilterStrategy whose grantedServers is App1's host name (ServerFilterStrategy.java). A feature is active only when it is enabled and its strategies pass (DragonRider.java:239-241), so App2 sees it OFF. This depends on host names. A serverHostName value in the ToggleContext overrides the host lookup.\n\nRecommendation: Option 1 when the two apps must be toggled independently from the console. Option 2 needs one line of config but ties the toggle to where the app runs.",
+  "transcript": [
+    {
+      "step": 1,
+      "action": "Grep",
+      "target": "dragon-rider-core/src/main, pattern 'environment|application name|appName|tenant|namespace' (case-insensitive)",
+      "outcome": "No application or environment concept. Only hits: DragonRider.java (a 'spring namespace' Javadoc line, line 919) and XSD schema files."
+    },
+    {
+      "step": 2,
+      "action": "Grep",
+      "target": "JdbcQueryBuilder.java, pattern 'tablePrefix|tableSuffix|dbSchema'",
+      "outcome": "Default prefix DRAGONRIDER_ (line 55). Constructors take prefix, suffix and schema (lines 77-93). getTableName = prefix + name + suffix (line 104)."
+    },
+    {
+      "step": 3,
+      "action": "Grep",
+      "target": "TreasuryLedger.java, pattern 'setQueryBuilder'",
+      "outcome": "setQueryBuilder(JdbcQueryBuilder) exists (line 462)."
+    },
+    {
+      "step": 4,
+      "action": "Read",
+      "target": "dragon-rider-core/.../strategy/ServerFilterStrategy.java",
+      "outcome": "Evaluates ctx serverHostName if present, otherwise IOUtil.resolveHostName(), against the granted server list."
+    },
+    {
+      "step": 5,
+      "action": "Grep",
+      "target": "DragonRider.java, pattern 'evaluate(' and 'isEnable'",
+      "outcome": "Lines 239-241: flipped = isEnable() && isAllowed(fp), then ANDed with strats.evaluate(...). Strategies only restrict an enabled feature."
+    },
+    {
+      "step": 6,
+      "action": "Answer",
+      "target": "question 2",
+      "outcome": "Gave two options: per-app table prefix (recommended for independent toggles) and host-based ServerFilterStrategy."
+    }
+  ],
+  "evidence": [
+    "data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/store/JdbcQueryBuilder.java:55",
+    "data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/store/JdbcQueryBuilder.java:77-105",
+    "data/dragon-rider/dragon-rider-store-willow-ledger/src/main/java/org/dragonrider/willowledger/store/TreasuryLedger.java:462-464",
+    "data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/strategy/ServerFilterStrategy.java",
+    "data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/DragonRider.java:236-244"
+  ],
+  "metrics": {
+    "model": "claude-haiku-5-5",
+    "effort": "medium",
+    "token_volume": {
+      "input_tokens": "1.8k",
+      "output_tokens": "34.1k",
+      "output_tokens_estimate": 356,
+      "note": "Per-question token counts are not visible to the agent. output_tokens_estimate is characters divided by 4 (heuristic) and is filled from the answer text."
+    },
+    "inference_time_seconds": 250,
+    "inference_time_note": "Not visible to the agent. Measure from an external timer or the session log."
+  }
+}

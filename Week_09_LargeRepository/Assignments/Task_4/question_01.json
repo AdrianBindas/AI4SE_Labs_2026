@@ -1,0 +1,49 @@
+{
+  "question_id": 1,
+  "source": "Week_09_LargeRepository/data/questions.csv",
+  "repository": "Week_09_LargeRepository/data/dragon-rider",
+  "question": "DragonRider web console: HeraldServlet is configured with the runeprovider init parameter pointing to a custom RuneProvider class (DragonRoost, annotated @Component, with @Autowired private DragonRider). Whenever HeraldServlet calls getDragonRider(), the dragonrider field is null. The bean is also defined in XML as <bean id=\"dragon-rider\" class=\"org.dragonrider.DragonRider\"/>. Why does autowiring not work?",
+  "transcript": [
+    {
+      "role": "user",
+      "content": "DragonRider web console: HeraldServlet is configured with the runeprovider init parameter pointing to a custom RuneProvider class (DragonRoost, annotated @Component, with @Autowired private DragonRider). Whenever HeraldServlet calls getDragonRider(), the dragonrider field is null. The bean is also defined in XML as <bean id=\"dragon-rider\" class=\"org.dragonrider.DragonRider\"/>. Why does autowiring not work?"
+    },
+    {
+      "role": "assistant",
+      "type": "grep",
+      "command": "grep -rn -E \"RuneProvider|getDragonRider|runeprovider\" --include=*.java --include=*.xml --include=*.md . | grep -v /test/",
+      "result_excerpt": "dragon-rider-core/src/main/java/org/dragonrider/web/RuneProvider.java:37: DragonRider getDragonRider();\ndragon-rider-web/src/main/java/org/dragonrider/web/AGENTS.md: DragonRiderServlet loads the DragonRider instance through a RuneProvider class named in the servlet init parameters."
+    },
+    {
+      "role": "assistant",
+      "type": "grep",
+      "command": "grep -n -E \"PROVIDER_PARAM_NAME|newInstance|forName|getDragonRider|Autowired|ApplicationContext|ContextLoader\" dragon-rider-web/src/main/java/org/dragonrider/web/embedded/HeraldServlet.java",
+      "result_excerpt": "116: String className = servletConfig.getInitParameter(PROVIDER_PARAM_NAME);\n118: Class<?> c = Class.forName(className);\n119: Object o = c.newInstance();\n121: LOGGER.info(... runeprovider.getDragonRider().getFeatures().size());\n133: dragonrider = runeprovider.getDragonRider();"
+    },
+    {
+      "role": "assistant",
+      "type": "grep",
+      "command": "grep -rn -E \"@Autowired|WebApplicationContext|ContextLoader\" --include=*.java dragon-rider-web/src/main dragon-rider-rune-ward/src/main",
+      "result_excerpt": "Only FeatureAdvisor.java:51,55 and AutowiredDRAGONRIDERBeanPostProcessor.java:56 use @Autowired. No match in HeraldServlet or in the web module's servlet code."
+    },
+    {
+      "role": "assistant",
+      "type": "grep",
+      "command": "grep -rn -E \"getInstance|No static method\" --include=*.java dragon-rider-web/src/main/java/org/dragonrider/web/DragonRiderServlet.java",
+      "result_excerpt": "DragonRiderServlet.java:143-147: initializeDRAGONRIDER reads the same init parameter, then calls a public static getInstance() on the provider class."
+    }
+  ],
+  "answer": "Cause: HeraldServlet is not running inside Spring. In dragon-rider-web/src/main/java/org/dragonrider/web/embedded/HeraldServlet.java (init, lines 116-119) it reads the runeprovider init parameter, calls Class.forName(className) and then newInstance(). This creates DragonRoost through plain reflection, so the Spring container never sees it. As a result @Component does nothing and @Autowired DragonRider is never injected, so the field stays null. The XML <bean id=\"dragon-rider\"> is never read either, because no ApplicationContext exists in this servlet path.\n\nFix options:\n1. Let DragonRoost build its own DragonRider (no-arg constructor, with the same stores as in your Spring config).\n2. Have Spring create the DragonRider bean and publish it through a static holder, then read it from the provider.\n3. The web module's other servlet, DragonRiderServlet, expects a public static getInstance() on the provider class instead. You could use that contract.\n\nNot verified: I did not run the servlet, so this rests on reading the code.",
+  "metrics": {
+    "model": "claude-haiku-5-5",
+    "effort": "medium",
+    "token_volume": {
+      "input_tokens": "1.1k",
+      "output_tokens": "37.8k",
+      "output_tokens_estimate": 259,
+      "note": "Per-question token counts are not visible to the agent. output_tokens_estimate is characters divided by 4 (heuristic) and is filled from the answer text."
+    },
+    "inference_time_seconds": 170,
+    "inference_time_note": "Not visible to the agent. Measure from an external timer or the session log."
+  }
+}

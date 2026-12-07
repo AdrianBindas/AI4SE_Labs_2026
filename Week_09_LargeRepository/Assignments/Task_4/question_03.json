@@ -1,0 +1,49 @@
+{
+  "question_id": 3,
+  "source": "Week_09_LargeRepository/data/questions.csv",
+  "repository": "Week_09_LargeRepository/data/dragon-rider",
+  "question": "A Maven dependency (DragonRider) renders HTML pages. The view of a table is cut off, so the user wants to change the table style. How can they access the stylesheet of the table and inject rules into it? The IDE is IntelliJ.",
+  "transcript": [
+    {
+      "role": "user",
+      "content": "A Maven dependency (DragonRider) renders HTML pages. The view of a table is cut off, so the user wants to change the table style. How can they access the stylesheet of the table and inject rules into it? The IDE is IntelliJ."
+    },
+    {
+      "role": "assistant",
+      "type": "grep",
+      "command": "grep -rn -i -E \"<table|class=\\\"table|\\.css|<style|stylesheet|link rel\" --include=*.java --include=*.jsp --include=*.html --include=*.md dragon-rider-web | grep -v bootstrap",
+      "result_excerpt": "dragon-rider-template.html:69,99,668 and dragon-rider-monitoring.html:53: <table class=\"table table-striped table-bordered\">. Templates link {SERVLET_CONTEXT}?rsc=css. static/css/style.css and dragon-rider-embedded.css are the stylesheets."
+    },
+    {
+      "role": "assistant",
+      "type": "grep",
+      "command": "grep -n -i -E \"table|overflow|width\" dragon-rider-web/src/main/resources/static/css/style.css",
+      "result_excerpt": "63: .table{  65: overflow-x:auto;  66: overflow-y:hidden;  462: .widget-table .table {"
+    },
+    {
+      "role": "assistant",
+      "type": "grep",
+      "command": "grep -n -i -E \"table|overflow\" dragon-rider-web/src/main/resources/dragon-rider-embedded.css",
+      "result_excerpt": "No .table rule in the embedded CSS. Only generic clearfix and form rules match."
+    },
+    {
+      "role": "assistant",
+      "type": "grep",
+      "command": "grep -n \"\" dragon-rider-web/src/main/resources/AGENTS.md",
+      "result_excerpt": "dragon-rider-embedded.css is served to the embedded console. static/ holds Bootstrap and style.css. Templates are read from the classpath."
+    }
+  ],
+  "answer": "Where the table style lives:\n- static/css/style.css in dragon-rider-web (classpath resource). Its rule at lines 63-66 is `.table { overflow-x: auto; overflow-y: hidden; }`. That makes the table scroll inside its box instead of wrapping, which is the likely cause of the cut-off view. Line 462 has `.widget-table .table`.\n- static/css/bootstrap.min.css provides the .table base styles.\n- dragon-rider-embedded.css, served through ?rsc=css, is used only by the embedded console.\n\nHow to inject rules without editing the jar:\n1. Add your own stylesheet to the page template your app renders, after the DragonRider stylesheets, so it wins on equal specificity. Example rules: `.table { overflow-x: visible; }` and `.table td, .table th { white-space: normal; }`. Use `.widget-table .table` to limit the change to console widgets.\n2. In IntelliJ, open the dependency under External Libraries and find static/css/style.css to confirm the exact rules. Ctrl+Shift+N (Go to file) also works.\n\nCaveat: I did not see the HTML your app renders. If your page uses different markup, check which stylesheet it loads first.",
+  "metrics": {
+    "model": "claude-haiku-5-5",
+    "effort": "medium",
+    "token_volume": {
+      "input_tokens": "1.1k",
+      "output_tokens": "37.8k",
+      "output_tokens_estimate": 277,
+      "note": "Per-question token counts are not visible to the agent. output_tokens_estimate is characters divided by 4 (heuristic) and is filled from the answer text."
+    },
+    "inference_time_seconds": 170,
+    "inference_time_note": "Not visible to the agent. Measure from an external timer or the session log."
+  }
+}

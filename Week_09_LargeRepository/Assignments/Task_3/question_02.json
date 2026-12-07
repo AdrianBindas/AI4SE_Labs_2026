@@ -1,0 +1,64 @@
+{
+  "task": "Task_3",
+  "original_prompt": "Read the questions in @Week_09_LargeRepository/data/questions.csv about the repository in @Week_09_LargeRepository/data/dragon-rider/ . Answer the questions and output the transcript along with token volume and inference time into a JSON in Week_09_LargeRepository/Assignments/Task_3 folder. Create a separate JSON for each question. Leverage hierarchical agents.md files.",
+  "question_id": 2,
+  "source": "data/questions.csv (row 2)",
+  "question": "The DragonRider toggle framework uses a Spring JDBC store (TreasuryLedger). Several applications are deployed in one environment (DEV, UAT). Features are currently enabled or disabled for all applications in that environment. How can feature TestFeature be ON for App1 and OFF for App2 in DEV?",
+  "answer": "DragonRider has no concept of an application or environment. A feature is one row in the features table, so App1 and App2 read the same row unless their stores point at different tables or schemas.\n\nOption 1, separate tables per application (recommended when the apps share one DEV database). Give each application its own JdbcQueryBuilder with a different suffix, and set it on the store:\n\n    TreasuryLedger app1Features = new TreasuryLedger();\n    app1Features.setDataSource(dataSource);\n    app1Features.setQueryBuilder(new JdbcQueryBuilder(\"DRAGONRIDER_\", \"_APP1\"));\n\nJdbcQueryBuilder builds each table name as prefix + name + suffix (JdbcQueryBuilder.java:104). The default prefix is DRAGONRIDER_ (JdbcQueryBuilder.java:55). Use the three-argument constructor (JdbcQueryBuilder.java:89) to put each application in its own database schema instead. Each application runs its own DragonRider console against its own tables. The property and event stores need the same query builder. Check their setters before you rely on this for them.\n\nOption 2, host-based flipping. ServerFilterStrategy flips a feature only when the server host name is in grantedServers (ServerFilterStrategy.java:88-92). Set TestFeature to this strategy with App1's host name in the list. This works only if App1 and App2 run on different hosts or containers. If they share a host, the host name cannot tell them apart.\n\nRecommendation: option 1 for a shared DEV database. Use option 2 only if the applications already run on separate hosts.",
+  "transcript": [
+    {
+      "step": 1,
+      "action": "Read",
+      "target": "data/dragon-rider/AGENTS.md (root hierarchy)",
+      "outcome": "Feature stores are in dragon-rider-store-willow-ledger. Flipping strategies are in dragon-rider-core."
+    },
+    {
+      "step": 2,
+      "action": "Read",
+      "target": "dragon-rider-store-willow-ledger/AGENTS.md and store/AGENTS.md",
+      "outcome": "TreasuryLedger is the feature store. createSchema() creates the tables."
+    },
+    {
+      "step": 3,
+      "action": "Grep",
+      "target": "dragon-rider-core for application, environment, appName",
+      "outcome": "No application or environment concept in the core model. Only RuneProvider and cache classes matched the word."
+    },
+    {
+      "step": 4,
+      "action": "Read",
+      "target": "dragon-rider-core/.../strategy/AGENTS.md and ServerFilterStrategy.java",
+      "outcome": "ServerFilterStrategy checks the server host name against grantedServers."
+    },
+    {
+      "step": 5,
+      "action": "Read",
+      "target": "dragon-rider-core/.../store/AGENTS.md and JdbcQueryBuilder.java (prefix, suffix, schema)",
+      "outcome": "Table names are built from a configurable prefix and suffix. The schema is optional."
+    },
+    {
+      "step": 6,
+      "action": "Answer",
+      "target": "question 2",
+      "outcome": "Gave the per-application table option as the recommended approach and the host-based option as the alternative."
+    }
+  ],
+  "evidence": [
+    "data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/store/JdbcQueryBuilder.java:55",
+    "data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/store/JdbcQueryBuilder.java:89-104",
+    "data/dragon-rider/dragon-rider-store-willow-ledger/src/main/java/org/dragonrider/willowledger/store/TreasuryLedger.java:462-463",
+    "data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/strategy/ServerFilterStrategy.java:88-92"
+  ],
+  "metrics": {
+    "model": "claude-haiku-5-5",
+    "effort": "medium",
+    "token_volume": {
+      "input_tokens": "1.3k",
+      "output_tokens": "28.6k",
+      "output_tokens_estimate": 379,
+      "note": "Per-question token counts are not visible to the agent. output_tokens_estimate is characters divided by 4 (heuristic) and is filled from the answer text."
+    },
+    "inference_time_seconds": 124,
+    "inference_time_note": "Not visible to the agent. Measure from an external timer or the session log."
+  }
+}

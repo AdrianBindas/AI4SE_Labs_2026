@@ -1,0 +1,49 @@
+{
+  "question_id": 2,
+  "source": "Week_09_LargeRepository/data/questions.csv",
+  "repository": "Week_09_LargeRepository/data/dragon-rider",
+  "question": "Feature toggles are shared by all apps in an environment (DEV, UAT). The DragonRider framework uses a JDBC store (TreasuryLedger). How can the feature TestFeature be ON for App1 and OFF for App2 in DEV?",
+  "transcript": [
+    {
+      "role": "user",
+      "content": "Feature toggles are shared by all apps in an environment (DEV, UAT). The DragonRider framework uses a JDBC store (TreasuryLedger). How can the feature TestFeature be ON for App1 and OFF for App2 in DEV?"
+    },
+    {
+      "role": "assistant",
+      "type": "grep",
+      "command": "grep -rn -i -E \"application ?name|appName|environment|namespace|tenant\" --include=*.java --include=*.md dragon-rider-core dragon-rider-store-willow-ledger",
+      "result_excerpt": "No application or environment key on features or stores. The only hits are an XML namespace comment in DragonRider.java:919 and an XSD note."
+    },
+    {
+      "role": "assistant",
+      "type": "grep",
+      "command": "grep -rn -E \"^public (class|interface) .*(Strategy|Scope|Context)\" --include=*.java dragon-rider-core/src/main",
+      "result_excerpt": "strategy/ServerFilterStrategy.java:37 (grantedServers, serverHostName); strategy/ClientFilterStrategy.java, WhiteListStrategy.java, BlackListStrategy.java, ..."
+    },
+    {
+      "role": "assistant",
+      "type": "grep",
+      "command": "grep -n -E \"CREATE TABLE|FEAT_UID|getSchemaPattern\" dragon-rider-core/src/main/java/org/dragonrider/store/JdbcQueryBuilder.java",
+      "result_excerpt": "164-175: CREATE TABLE <schema><features>( FEAT_UID VARCHAR(100), ... PRIMARY KEY(FEAT_UID)). 761-766: getSchemaPattern() returns '' unless a db schema is set."
+    },
+    {
+      "role": "assistant",
+      "type": "grep",
+      "command": "grep -rn -i \"prefix\" --include=*.md dragon-rider-core/src/test/resources dragon-rider-store-willow-ledger/src/test",
+      "result_excerpt": "core/src/test/resources/AGENTS.md:13: ddl-prefix-schema.sql, named-schema-ddl.sql ... Table names differ between files to test prefixes and named schemas. willow-ledger test ddl-prefix-schema.sql creates T_DRAGONRIDER_FEATURES_01."
+    }
+  ],
+  "answer": "DragonRider has no application or environment dimension. A feature is one row keyed only by FEAT_UID (JdbcQueryBuilder.java:164-175). If App1 and App2 read the same DEV tables, they see the same flag.\n\nOptions that the code supports:\n1. Separate tables per application (recommended). Point each app's store at its own table prefix or named schema, so App1 and App2 have separate DRAGONRIDER tables in DEV. Test resources show this layout (dragon-rider-store-willow-ledger/src/test/resources/ddl-prefix-schema.sql, and the prefix tests in dragon-rider-core/src/test/resources/AGENTS.md). Then TestFeature is ON in App1's table and OFF in App2's.\n2. Host-based rule. Attach ServerFilterStrategy with grantedServers set to App1's host names. Its checks use serverHostName. This works only if App1 and App2 run on different hosts.\n\nNot verified: I did not trace how a table prefix is set on the store in your configuration. Check the query-builder setter before relying on option 1.",
+  "metrics": {
+    "model": "claude-haiku-5-5",
+    "effort": "medium",
+    "token_volume": {
+      "input_tokens": "1.1k",
+      "output_tokens": "37.8k",
+      "output_tokens_estimate": 224,
+      "note": "Per-question token counts are not visible to the agent. output_tokens_estimate is characters divided by 4 (heuristic) and is filled from the answer text."
+    },
+    "inference_time_seconds": 170,
+    "inference_time_note": "Not visible to the agent. Measure from an external timer or the session log."
+  }
+}

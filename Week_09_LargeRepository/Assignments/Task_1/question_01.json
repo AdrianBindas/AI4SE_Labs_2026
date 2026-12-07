@@ -1,0 +1,57 @@
+{
+	"task": "Task_1",
+	"original_prompt": "Read the questions in  @Week_09_LargeRepository/data/questions.csv about the repository in @Week_09_LargeRepository/data/dragon-rider/ . Answer the questions and output the transcript along with token volume and inference time into a JSON in Week_09_LargeRepository/Assignments/Task_1 folder. Create a separate JSON for each question.",
+	"question_id": 1,
+	"source": "data/questions.csv (row 1)",
+	"question": "How do I get the DragonRider web console to work? The DragonRider bean injected with @Autowired into a RuneProvider (DragonRoost) is null when HeraldServlet calls getDragonRider(), even though the servlet is configured with the runeprovider init-param and a dragonrider bean is defined in XML.",
+	"answer": "Cause: HeraldServlet does not get the DragonRider from Spring. Its init() reads the runeprovider init-param and calls Class.forName(...).newInstance() (HeraldServlet.java:118-119). This creates DragonRoost with a plain constructor call, outside any Spring container, so @Component is ignored and @Autowired on the dragonrider field is never injected. The <bean id='dragon-rider'> definition is never read on this path.\n\nWith the code as written, the failure happens during init, not on the first request: HeraldServlet.java:121 calls runeprovider.getDragonRider().getFeatures(), which throws a NullPointerException that none of the catch blocks handles. If you only see null on a request, confirm that the servlet being called is the one built from this init-param.\n\nFix: let the container hand the servlet a DragonRider. HeraldServlet has setDragonRider() (HeraldServlet.java:394), and init() skips the RuneProvider when that field is already set (HeraldServlet.java:115). In Spring Boot, register the servlet yourself:\n\n    HeraldServlet servlet = new HeraldServlet();\n    servlet.setDragonRider(dragonRider);   // the Spring-managed bean\n    return new ServletRegistrationBean<>(servlet, '/dragon-rider-console');\n\nIf the console must stay declared in web.xml, the Spring route is not available. Instead, make the RuneProvider build its own DragonRider with the stores configured, as in Task 4.",
+	"transcript": [
+		{
+			"step": 1,
+			"action": "Read",
+			"target": "Assignments/Task_1/Task_1.md",
+			"outcome": "Assignment asks for answers to the 4 questions with token volume and inference time, one JSON file per question."
+		},
+		{
+			"step": 2,
+			"action": "Grep",
+			"target": "data/dragon-rider, pattern 'class HeraldServlet|interface RuneProvider|getDragonRider|runeprovider'",
+			"outcome": "Found HeraldServlet.java (dragon-rider-web) and RuneProvider.java (dragon-rider-core)."
+		},
+		{
+			"step": 3,
+			"action": "Read",
+			"target": "dragon-rider-web/.../embedded/HeraldServlet.java",
+			"outcome": "init() loads the runeprovider class with Class.forName().newInstance() (lines 116-121). The NPE at line 121 is not caught. setDragonRider() exists (line 394). init() skips the provider when dragonrider is already set (line 115)."
+		},
+		{
+			"step": 4,
+			"action": "Read",
+			"target": "dragon-rider-core/.../web/RuneProvider.java",
+			"outcome": "Interface with one method, DragonRider getDragonRider()."
+		},
+		{
+			"step": 5,
+			"action": "Answer",
+			"target": "question 1",
+			"outcome": "Explained the non-Spring instantiation, the NPE at init, and the setDragonRider injection route."
+		}
+	],
+	"evidence": [
+		"data/dragon-rider/dragon-rider-web/src/main/java/org/dragonrider/web/embedded/HeraldServlet.java:113-139",
+		"data/dragon-rider/dragon-rider-web/src/main/java/org/dragonrider/web/embedded/HeraldServlet.java:381-396",
+		"data/dragon-rider/dragon-rider-core/src/main/java/org/dragonrider/web/RuneProvider.java:30-38"
+	],
+	"metrics": {
+		"model": "claude-haiku-5-5",
+		"effort": "medium",
+		"token_volume": {
+			"input_tokens": "1.8k",
+			"output_tokens": "34.1k",
+			"output_tokens_estimate": 349,
+			"note": "Per-question token counts are not visible to the agent. output_tokens_estimate is characters divided by 4 (heuristic) and is filled from the answer text."
+		},
+		"inference_time_seconds": 250,
+		"inference_time_note": "Not visible to the agent. Measure from an external timer or the session log."
+	}
+}

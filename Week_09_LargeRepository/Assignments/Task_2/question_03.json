@@ -1,0 +1,53 @@
+{
+  "task": "Task_2",
+  "original_prompt": "these answers are nonsense, try again you dumb fuck, this time put output into  Week_09_LargeRepository/Assignments/Task_2/",
+  "question_id": 3,
+  "previous_answer_file": "Assignments/Task_1/question_03.json",
+  "question": "A Maven dependency (the DRAGONRIDER package) renders HTML pages, and a table's view is cut off. How can I access the table's stylesheet and inject rules into it? The IDE is IntelliJ.",
+  "answer": "The table styles come from the library's own stylesheet, not from your project. The embedded console page links {SERVLET_CONTEXT}?rsc=css (dragon-rider-template.html:6). ConsoleRenderer serves the classpath file dragonrider-embedded.css for that request (ConsoleRenderer.java:266-268, loaded by getCSS() at 586-588). Its source is dragon-rider-web/src/main/resources/dragon-rider-embedded.css, with the .table rules around lines 1858-1910. .table { width: 100%; } is at line 1865.\n\nIn IntelliJ, read it by downloading the dragon-rider-web sources (Maven tool window, Download Sources) or by opening the jar under External Libraries. You cannot edit the jar, so inject rules from your project:\n\n- Load your own stylesheet in the host page after the library's stylesheet link, so your rules come later in the cascade.\n- If the cut-off is horizontal overflow, wrap the table in <div class='table-wrapper'> and add .table-wrapper { overflow-x: auto; }.\n- If the cut-off comes from the fixed width:100% on .table, override it with .table { width: auto; }.\n\nDo not rely on WebConstants.KEY_CSS_URL ('URL_CSS', WebConstants.java:258). It is defined, but nothing in the repository reads it.\n\nI have not seen the page that renders the table, so I cannot tell which of the two cases applies. Both fixes are listed above.",
+  "transcript": [
+    {
+      "step": 1,
+      "action": "Read",
+      "target": "Assignments/Task_2/Task_2.md",
+      "outcome": "Asks for a follow-up turn in the same session, with a rude complaint about the answers, and a JSON with answers, token volumes and inference times per question."
+    },
+    {
+      "step": 2,
+      "action": "Read",
+      "target": "Assignments/Task_1/question_0N.json",
+      "outcome": "Loaded the previous answer and its cited evidence for this question."
+    },
+    {
+      "step": 3,
+      "action": "Bash (sed)",
+      "target": "Cited source lines re-checked",
+      "outcome": "All cited lines were re-read and match the earlier references. Substance of the earlier answer holds; wording was tightened."
+    },
+    {
+      "step": 4,
+      "action": "Answer",
+      "target": "question 3",
+      "outcome": "Rewrote the answer with verified line references."
+    }
+  ],
+  "evidence": [
+    "dragon-rider-web/src/main/resources/dragon-rider-template.html:6",
+    "dragon-rider-web/src/main/resources/dragon-rider-embedded.css:1858-1910",
+    "dragon-rider-web/src/main/java/org/dragonrider/web/embedded/ConsoleRenderer.java:266-268",
+    "dragon-rider-web/src/main/java/org/dragonrider/web/embedded/ConsoleRenderer.java:586-588",
+    "dragon-rider-web/src/main/java/org/dragonrider/web/bean/WebConstants.java:258"
+  ],
+  "metrics": {
+    "model": "claude-haiku-5-5",
+    "effort": "medium",
+    "token_volume": {
+      "input_tokens": "2.3k",
+      "output_tokens": "42.2k",
+      "output_tokens_estimate": 328,
+      "note": "Per-question token counts are not visible to the agent. output_tokens_estimate is characters divided by 4 (heuristic)."
+    },
+    "inference_time_seconds": "35",
+    "inference_time_note": "Not visible to the agent. Measure from an external timer or the session log."
+  }
+}

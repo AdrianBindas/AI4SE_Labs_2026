@@ -1,0 +1,55 @@
+{
+  "question_id": 4,
+  "source": "Week_09_LargeRepository/data/questions.csv",
+  "repository": "Week_09_LargeRepository/data/dragon-rider",
+  "question": "A Spring Boot app configures DragonRider with a MySQL DataSource (MysqlDataSource), audit(true) and autoCreate(true). The DB schema is not created, and a BadSqlGrammarException is thrown. Why?",
+  "transcript": [
+    {
+      "role": "user",
+      "content": "A Spring Boot app configures DragonRider with a MySQL DataSource (MysqlDataSource), audit(true) and autoCreate(true). The DB schema is not created, and a BadSqlGrammarException is thrown. Why?"
+    },
+    {
+      "role": "assistant",
+      "type": "grep",
+      "command": "grep -rn -E \"autoCreate|autocreate\" --include=*.java dragon-rider-core/src/main/java/org/dragonrider/DragonRider.java",
+      "result_excerpt": "301-305, 401-405, 437-441: if autocreate and the feature is missing, it calls relicVault.create(new Feature(...)). No table creation here."
+    },
+    {
+      "role": "assistant",
+      "type": "grep",
+      "command": "grep -rn \"createSchema()\" --include=*.java . | grep -v /test/",
+      "result_excerpt": "DragonRider.java:774: public void createSchema() {...}. Callers: web/controller/HomeController.java:102 and webapi resources. autoCreate does not call it."
+    },
+    {
+      "role": "assistant",
+      "type": "grep",
+      "command": "grep -n -E \"CREATE TABLE|getSchemaPattern|VARCHAR|REFERENCES\" dragon-rider-core/src/main/java/org/dragonrider/store/JdbcQueryBuilder.java | head -20",
+      "result_excerpt": "Generic DDL with VARCHAR/INTEGER/REFERENCES (lines 164-240). getSchemaPattern returns '' when no db schema is set (761-766)."
+    },
+    {
+      "role": "assistant",
+      "type": "grep",
+      "command": "grep -rln -i \"mysql\" .",
+      "result_excerpt": "No output. The repository has no MySQL-specific code or DDL."
+    },
+    {
+      "role": "assistant",
+      "type": "grep",
+      "command": "grep -n -A4 \"public void createSchema\" dragon-rider-store-willow-ledger/src/main/java/org/dragonrider/willowledger/store/AuditLedger.java",
+      "result_excerpt": "89-90: public void createSchema() { JdbcQueryBuilder qb = getQueryBuilder(); ... }"
+    }
+  ],
+  "answer": "autoCreate(true) only creates missing feature rows when a feature is enabled, disabled or read and is not found (DragonRider.java:301-305, 401-405, 437-441). It never creates tables.\n\nTables are created only when someone calls DragonRider.createSchema() (DragonRider.java:774). The web console calls it (HomeController.java:102), and your configuration never does. So TreasuryLedger, CustodyLedger and AuditLedger send SQL to a MySQL schema that has no DRAGONRIDER tables. Spring wraps the resulting SQL error as BadSqlGrammarException.\n\nFix: call dragonrider.createSchema() once after the DataSource is set, for example at the end of getDragonRider() before returning, or from a @PostConstruct method. Keep autoCreate(true) if you also want feature rows created on demand.\n\nCaveat: the repo has no MySQL-specific DDL. The store uses the generic CREATE TABLE in JdbcQueryBuilder (AuditLedger's createSchema follows this pattern; TreasuryLedger was not read). I did not run this against MySQL 8. If the call still fails, the MySQL error text shows which statement is rejected.",
+  "metrics": {
+    "model": "claude-haiku-5-5",
+    "effort": "medium",
+    "token_volume": {
+      "input_tokens": "1.1k",
+      "output_tokens": "37.8k",
+      "output_tokens_estimate": 269,
+      "note": "Per-question token counts are not visible to the agent. output_tokens_estimate is characters divided by 4 (heuristic) and is filled from the answer text."
+    },
+    "inference_time_seconds": 170,
+    "inference_time_note": "Not visible to the agent. Measure from an external timer or the session log."
+  }
+}

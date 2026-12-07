@@ -1,0 +1,59 @@
+{
+  "task": "Task_1",
+  "original_prompt": "Read the questions in  @Week_09_LargeRepository/data/questions.csv about the repository in @Week_09_LargeRepository/data/dragon-rider/ . Answer the questions and output the transcript along with token volume and inference time into a JSON in Week_09_LargeRepository/Assignments/Task_1 folder. Create a separate JSON for each question.",
+  "question_id": 3,
+  "source": "data/questions.csv (row 3)",
+  "question": "A Maven dependency (the DRAGONRIDER package) renders HTML pages, and a table's view is cut off. How can I access the table's stylesheet and inject rules into it? The IDE is IntelliJ.",
+  "answer": "The table styles come from the library's own stylesheet, not from your project. The embedded console page links {SERVLET_CONTEXT}?rsc=css (dragon-rider-template.html:6). ConsoleRenderer serves the classpath file dragonrider-embedded.css for that request (ConsoleRenderer.java:266-268, 586-588). Its source is dragon-rider-web/src/main/resources/dragon-rider-embedded.css. The .table rules are around lines 1858-1910, and .table { width: 100%; } is at line 1865.\n\nIn IntelliJ you can read it by downloading the dragon-rider-web sources (Maven tool window, Download Sources), or by opening the jar under External Libraries. You cannot edit the jar, so inject rules from your project instead:\n\n- Load your own stylesheet in the host page after the library's stylesheet link, so your rules come later in the cascade.\n- Wrap the table in a container that scrolls: <div class='table-wrapper'> with .table-wrapper { overflow-x: auto; }.\n- If the table is cut off because of the fixed width:100% on .table, override it in your stylesheet with .table { width: auto; }.\n\nDo not rely on WebConstants.KEY_CSS_URL ('URL_CSS', WebConstants.java:258). It is defined, but nothing in the repository reads it.\n\nI have not seen the page that renders the table, so I cannot say whether the cut-off is horizontal overflow or fixed width. The two fixes above cover both cases.",
+  "transcript": [
+    {
+      "step": 1,
+      "action": "Grep",
+      "target": "dragon-rider-web/src/main, pattern '.css|<style|table {|class=table|css'",
+      "outcome": "Found .table rules in dragon-rider-embedded.css (1858-1910, 6251), the ?rsc=css link in dragon-rider-template.html:6, and KEY_CSS_URL in WebConstants.java:258."
+    },
+    {
+      "step": 2,
+      "action": "Read",
+      "target": "dragon-rider-web/src/main/resources/dragon-rider-embedded.css lines 1855-1912",
+      "outcome": "table { max-width: 100% }; .table { width: 100%; margin-bottom: 20px }; cell padding and borders."
+    },
+    {
+      "step": 3,
+      "action": "Grep",
+      "target": "repository-wide, pattern 'KEY_CSS_URL|URL_CSS'",
+      "outcome": "Defined in WebConstants.java:258 only. No reader, so it is not a working hook."
+    },
+    {
+      "step": 4,
+      "action": "Grep",
+      "target": "ConsoleRenderer.java, pattern 'RESOURCE_CSS|rsc'",
+      "outcome": "CSS served from the classpath (lines 266-268), loaded by getCSS() from RESOURCE_CSS_FILE (lines 586-588)."
+    },
+    {
+      "step": 5,
+      "action": "Answer",
+      "target": "question 3",
+      "outcome": "Explained where the CSS lives, how to read it in IntelliJ, and three ways to inject rules without editing the jar."
+    }
+  ],
+  "evidence": [
+    "data/dragon-rider/dragon-rider-web/src/main/resources/dragon-rider-template.html:6",
+    "data/dragon-rider/dragon-rider-web/src/main/resources/dragon-rider-embedded.css:1858-1910",
+    "data/dragon-rider/dragon-rider-web/src/main/java/org/dragonrider/web/embedded/ConsoleRenderer.java:263-268",
+    "data/dragon-rider/dragon-rider-web/src/main/java/org/dragonrider/web/embedded/ConsoleRenderer.java:586-588",
+    "data/dragon-rider/dragon-rider-web/src/main/java/org/dragonrider/web/bean/WebConstants.java:258"
+  ],
+  "metrics": {
+    "model": "claude-haiku-5-5",
+    "effort": "medium",
+    "token_volume": {
+      "input_tokens": "1.8k",
+      "output_tokens": "34.1k",
+      "output_tokens_estimate": 356,
+      "note": "Per-question token counts are not visible to the agent. output_tokens_estimate is characters divided by 4 (heuristic) and is filled from the answer text."
+    },
+    "inference_time_seconds": 250,
+    "inference_time_note": "Not visible to the agent. Measure from an external timer or the session log."
+  }
+}
