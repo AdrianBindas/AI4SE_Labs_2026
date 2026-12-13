@@ -61,3 +61,31 @@
 ## Task 3
 - Awarded: 2b
 - Commentary: good that the skill requires quality checks; nice that skill usage feels faster; you have a point about skill-guided generation not being as detailed - you can always try making the skill to make it more in-depth, but as you mention, the details YOU are specifically interested in will only be refined if YOU ask them - so skill in this case enables quick draft, then you are free to explore details rather than having to explain what ADR is; the habit of storing completed (complex) tasks/sessions as skills and reusing them can help you create your own personal toolbox you can rely on
+
+# Week 06 Implementation
+- Awarded: 4.75b out of 5b
+- Commentary: Breakdown below
+
+## Task 1
+- Awarded: 0.5b
+- Commentary: CLI git command is the most reasonable possibility here, right
+
+## Task 2
+- Awarded: 0.5b
+- Commentary: overlap between chunks nicely corrects possible context-based information loss; it would be good if AST-based approach was employed for source code files
+
+## Task 3
+- Awarded: 1.25b
+- Commentary: deep dive into making your own (hash-based) vector representation is an interesting choice, but using an embedding model (even if a small one) would have been more interesting; cosine similarity is a default and usually the best at the same time, nice; for storage, it would have been more interesting to see a vector database
+
+## Task 4
+- Awarded: 0.5b
+- Commentary: 
+
+## Task 5
+- Awarded: 1b
+- Commentary: nice that the code generation worked quite well; appreciate the admitted post-hoc code fix
+
+## Bonus 1
+- Awarded: 1b
+- Commentary: if we retrieve based on calls and callers, do we even need embeddings? but right, embeddings may supply some other files that enforce conventions or extra files like documentation and config; we may as well retrieve methods that invoke our empty methods deterministically; splitting code based on code unit boundaries is likely very good way to go; validation loop is a nice touch, but at the same time introduces complexity
