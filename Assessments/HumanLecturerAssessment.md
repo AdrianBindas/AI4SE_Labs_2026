@@ -89,3 +89,37 @@
 ## Bonus 1
 - Awarded: 1b
 - Commentary: if we retrieve based on calls and callers, do we even need embeddings? but right, embeddings may supply some other files that enforce conventions or extra files like documentation and config; we may as well retrieve methods that invoke our empty methods deterministically; splitting code based on code unit boundaries is likely very good way to go; validation loop is a nice touch, but at the same time introduces complexity
+
+# Week 08 Dissecting
+- Awarded: 6b out of 5b
+- Commentary: Cool that you know your tool so well (system prompt), for task 3 - but a slash command cannot have explicit permissions, and may be difficult to use when spawning subagents; pity about kiro not specifying the model - github copilot (with free plan) has the same issue - part of the reason why we compared prompts rather than models in Week03; thanks for the feedback - I will consider expanding this week's excercise into something more extensive over several weeks for the next iteration of the course; cool that you are wary of AI agents - some code tasks I hapilly delegate to it, but for example I was unhappy with how it handled ReCaptcha on backend, so did that one by hand - picking interesting stuff and delegating the boring stuff is a good way to go; word of warning however - before LLMs, we made decisions, then spent a lot of time performing boring work based on them, them made new decisions - the boring part was nice for reflecting, rethinking, letting subconsciousness do its thing, now with LLMs we just keep making decisions, which takes toll on us - my suggestion is that sometimes you also do boring stuff, just for the sake of it; myself, I had to be actively persuaded for a year or two to actually try LLM-based tools for anything
+
+## Task 1 - System prompt
+- Awarded: 0.5b
+
+## Task 2 - Slash command
+- Awarded: 0.5b
+
+## Task 3 - AGENTS.md
+- Awarded: 0.5b
+
+## Task 4 - Profile / mode
+- Awarded: 0.5b
+
+## Task 5 - Skill
+- Awarded: 0.5b
+
+## Task 6 - Subagents
+- Awarded: 0.5b
+
+## Task 7 - MCP tools
+- Awarded: 0.5b
+
+## Task 8 - Rules
+- Awarded: 0.5b
+
+## Task 9 - Stored configuration
+- Awarded: 1b
+
+## Task 10 - Bonus: typical LLM workflow
+- Awarded: 1b
